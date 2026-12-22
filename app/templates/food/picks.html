@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "food/_macros.html" import tip_form, tip_list with context %}
+{% block title %}Student picks{% endblock %}
+{% block content %}
+<div class="fd-page">
+  <a class="fd-back" href="{{ url_for('food.home') }}"><i class="bi bi-arrow-left"></i> Food &amp; Dining</a>
+
+  <section class="fd-banner">
+    <div>
+      <h1>Student picks</h1>
+      <p>What students say is good at the Java Food Court stalls.</p>
+    </div>
+  </section>
+
+  <div class="fd-two-col fd-section">
+    <div class="fd-panel">
+      <h2>Share a tip</h2>
+      {{ tip_form(request.full_path, 'picks', stalls=stalls) }}
+    </div>
+
+    <div>
+      <form class="fd-filter-form" method="get" action="{{ url_for('food.picks') }}">
+        <label for="stall-filter">Show tips for</label>
+        <select id="stall-filter" name="stall" onchange="this.form.submit()">
+          <option value="all" {{ 'selected' if stall_filter == 'all' }}>All stalls</option>
+          {% for s in stalls %}<option value="{{ s.id }}" {{ 'selected' if stall_filter == s.id|string }}>{{ s.name }}</option>{% endfor %}
+        </select>
+      </form>
+
+      {{ tip_list(pagination.items, request.full_path, True) }}
+
+      {% if pagination.pages > 1 %}
+        <div class="fd-pager">
+          {% if pagination.has_prev %}<a class="fd-btn fd-btn-soft" href="{{ url_for('food.picks', page=pagination.prev_num, stall=stall_filter) }}">&larr; Newer</a>{% endif %}
+          <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+          {% if pagination.has_next %}<a class="fd-btn fd-btn-soft" href="{{ url_for('food.picks', page=pagination.next_num, stall=stall_filter) }}">Older &rarr;</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/food.js') }}"></script>
+{% endblock %}

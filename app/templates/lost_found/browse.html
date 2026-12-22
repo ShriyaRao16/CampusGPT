@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Lost & Found{% endblock %}
+{% block content %}
+<div class="lf-page">
+
+  <section class="lf-banner">
+    <div>
+      <h1>Lost &amp; Found</h1>
+      <p>Report what you lost, share what you found, and get suggestions for possible matches.</p>
+    </div>
+    <div class="lf-actions">
+      <a class="lf-btn lf-btn-pink" href="{{ url_for('lostfound.report', type='lost') }}"><i class="bi bi-exclamation-circle"></i> I lost something</a>
+      <a class="lf-btn lf-btn-aqua" href="{{ url_for('lostfound.report', type='found') }}"><i class="bi bi-check2-circle"></i> I found something</a>
+    </div>
+  </section>
+
+  <form class="lf-filters" method="get" action="{{ url_for('lostfound.browse') }}">
+    <div class="lf-search">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Search by item, description or place...">
+    </div>
+    <select name="type" aria-label="Report type">
+      <option value="">Lost &amp; found</option>
+      <option value="lost" {{ 'selected' if selected_type == 'lost' }}>Lost only</option>
+      <option value="found" {{ 'selected' if selected_type == 'found' }}>Found only</option>
+    </select>
+    <select name="category" aria-label="Category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if selected_category == c }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" aria-label="Status">
+      <option value="open" {{ 'selected' if selected_status == 'open' }}>Still open</option>
+      <option value="recovered" {{ 'selected' if selected_status == 'recovered' }}>Recovered</option>
+      <option value="all" {{ 'selected' if selected_status == 'all' }}>All</option>
+    </select>
+    <button class="lf-btn lf-btn-primary" type="submit">Search</button>
+    <a class="lf-clear" href="{{ url_for('lostfound.browse') }}">Clear</a>
+  </form>
+
+  <p class="lf-count">{{ pagination.total }} report{{ '' if pagination.total == 1 else 's' }} found</p>
+
+  {% if pagination.items %}
+    <div class="lf-grid">
+        {% for item in pagination.items %}
+        <a class="lf-card" href="{{ url_for('lostfound.detail', item_id=item.id) }}">
+          <div class="lf-thumb">
+            {% if item.image_filename %}
+              <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="Photo of {{ item.item_name }}" loading="lazy">
+            {% else %}
+              <i class="bi {{ icons.get(item.category, 'bi-box-seam') }}"></i>
+            {% endif %}
+            <span class="lf-badge lf-badge-{{ item.report_type }}">{{ item.report_type|capitalize }}</span>
+            {% if item.status == 'recovered' %}<span class="lf-ribbon">Recovered</span>{% endif %}
+          </div>
+          <div class="lf-card-body">
+            <h3>{{ item.item_name }}</h3>
+            <p class="lf-meta"><i class="bi bi-geo-alt"></i> {{ item.location }}</p>
+            <p class="lf-meta"><i class="bi bi-calendar3"></i> {{ item.event_date.strftime('%d %b %Y') }} · {{ item.category }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if pagination.pages > 1 %}
+      <div class="lf-pager">
+        {% if pagination.has_prev %}
+          <a class="lf-btn lf-btn-soft" href="{{ url_for('lostfound.browse', page=pagination.prev_num, q=q, type=selected_type, category=selected_category, status=selected_status) }}">&larr; Previous</a>
+        {% endif %}
+        <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+          <a class="lf-btn lf-btn-soft" href="{{ url_for('lostfound.browse', page=pagination.next_num, q=q, type=selected_type, category=selected_category, status=selected_status) }}">Next &rarr;</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="lf-empty">
+      <i class="bi bi-inboxes"></i>
+      <h3>No reports match your search</h3>
+      <p>Try different words, clear the filters, or be the first to report an item.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

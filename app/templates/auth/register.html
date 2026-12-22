@@ -1,0 +1,18 @@
+{% extends "auth_base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+  <h1 class="auth-title">Create your account</h1>
+  <p class="auth-sub">Join CampusGPT as a student.</p>
+  <form method="post" class="form" novalidate>
+    <label for="name">Full name</label>
+    <input id="name" type="text" name="name" value="{{ form.get('name', '') }}" maxlength="80" required autofocus>
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" value="{{ form.get('email', '') }}" maxlength="120" required>
+    <label for="password">Password <small>(min. 8 characters)</small></label>
+    <input id="password" type="password" name="password" required>
+    <label for="confirm">Confirm password</label>
+    <input id="confirm" type="password" name="confirm" required>
+    <button class="btn-primary" type="submit">Create account</button>
+  </form>
+  <p class="auth-foot">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+{% endblock %}

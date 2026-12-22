@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
+
+{% set copy = {
+  'study': ('Ready to ace your exams?', 'Understand tough concepts, revise smarter and plan your study time.'),
+  'coding': ('Let\u2019s build and debug.', 'Learn programming concepts, fix errors and write cleaner code.'),
+  'career': ('Shape your career path.', 'Prepare for internships, polish your resume and practise interviews.'),
+  'productivity': ('Make every hour count.', 'Plan your day, break down tasks and build habits that stick.')
+} %}
+{% set tile_icons = ['bi-lightbulb', 'bi-journal-text', 'bi-stars'] %}
+
+<div class="assistant-shell">
+
+  <aside class="history-panel" id="historyPanel">
+    <a class="new-chat-btn" href="{{ url_for('main.assistant', mode=active_mode) }}">
+      <i class="bi bi-plus-lg"></i> New chat
+    </a>
+    <div class="history-list" id="historyList">
+      <p class="history-empty">No chats yet</p>
+    </div>
+  </aside>
+  <div class="history-backdrop" id="historyBackdrop"></div>
+
+  <div class="chat-wrap" id="chat"
+       data-mode="{{ active_mode }}"
+       data-conversation-id="{{ conversation.id if conversation else '' }}"
+       data-prefill="{{ prefill }}"
+       data-send-url="{{ url_for('chat.send') }}"
+       data-conversations-url="{{ url_for('chat.list_conversations') }}">
+
+    <div class="ai-top">
+      <div class="ai-top-left">
+        <button class="icon-btn history-toggle" id="historyToggle" type="button" aria-label="Chat history">
+          <i class="bi bi-clock-history"></i>
+        </button>
+        <div class="mode-tabs">
+          {% for key, m in modes.items() %}
+            <a class="mode-tab {{ 'active' if key == active_mode }}" href="{{ url_for('main.assistant', mode=key) }}">
+              <i class="bi {{ m.icon }}"></i> {{ m.label }}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+      <button class="icon-btn" id="clearBtn" type="button" title="Delete this chat" aria-label="Delete this chat" hidden>
+        <i class="bi bi-trash"></i>
+      </button>
+    </div>
+
+    <div class="chat-log" id="chatLog">
+      <div class="chat-welcome" id="chatWelcome">
+        <div class="ai-orb"></div>
+        <p class="hello">Hello, {{ current_user.name.split()[0] }}</p>
+        <h2 class="headline">{{ copy[active_mode][0] }}</h2>
+        <p class="tagline">{{ copy[active_mode][1] }}</p>
+        <div class="starters">
+          {% for s in modes[active_mode].starters %}
+            <button type="button" class="starter">
+              <span class="starter-icon"><i class="bi {{ tile_icons[loop.index0] }}"></i></span>
+              <span class="starter-text">{{ s }}</span>
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <form class="composer" id="chatForm">
+        <span class="mini-orb" aria-hidden="true"></span>
+        <textarea id="chatInput" rows="1" maxlength="2000" placeholder="Type your question..."></textarea>
+        <button class="send-btn" id="sendBtn" type="submit" aria-label="Send"><i class="bi bi-arrow-up"></i></button>
+      </form>
+      <p class="chat-note">Enter to send · Shift + Enter for a new line · AI can make mistakes, so double-check important answers.</p>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

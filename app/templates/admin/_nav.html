@@ -1,0 +1,11 @@
+{% set current = request.endpoint.split('.')[1] %}
+<nav class="ad-tabs">
+  {% for endpoint, prefix, label, icon in [
+      ('admin.dashboard', 'dashboard', 'Overview', 'bi-speedometer2'),
+      ('admin.lost_found', 'lost_found', 'Lost & Found', 'bi-search'),
+      ('admin.menu', 'menu', 'Mess menu', 'bi-egg-fried'),
+      ('admin.stalls', 'stall', 'Stalls', 'bi-shop'),
+      ('admin.tips', 'tips', 'Student tips', 'bi-chat-heart')] %}
+    <a class="ad-tab {{ 'active' if current.startswith(prefix) }}" href="{{ url_for(endpoint) }}"><i class="bi {{ icon }}"></i> {{ label }}</a>
+  {% endfor %}
+</nav>

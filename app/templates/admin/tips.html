@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Admin · Student tips{% endblock %}
+{% block content %}
+<div class="ad-page">
+  <h1 class="ad-title">Admin dashboard</h1>
+  {% include "admin/_nav.html" %}
+
+  <div class="ad-bar"><span class="ad-muted">{{ pagination.total }} tip{{ '' if pagination.total == 1 else 's' }}</span></div>
+
+  <div class="ad-table-wrap">
+    <table class="ad-table">
+      <thead><tr><th>Stall</th><th>Tip</th><th>Student</th><th>Date</th><th></th></tr></thead>
+      <tbody>
+        {% for t in pagination.items %}
+          <tr>
+            <td><a href="{{ url_for('food.vendor', vendor_id=t.vendor.id) }}"><strong>{{ t.vendor.name }}</strong></a>{% if t.dish %}<small>{{ t.dish }}</small>{% endif %}</td>
+            <td class="ad-wrap">{{ t.comment }}</td>
+            <td>{{ t.user.name }}</td>
+            <td>{{ t.created_at.strftime('%d %b %Y') }}</td>
+            <td class="ad-actions">
+              <form method="post" action="{{ url_for('admin.tip_delete', tip_id=t.id) }}" onsubmit="return confirm('Delete this tip?');">
+                <input type="hidden" name="back" value="{{ request.full_path }}">
+                <button class="ad-btn ad-btn-danger" type="submit"><i class="bi bi-trash"></i> Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="ad-muted">No tips yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <div class="ad-pager">
+      {% if pagination.has_prev %}<a class="ad-btn ad-btn-soft" href="{{ url_for('admin.tips', page=pagination.prev_num) }}">&larr; Newer</a>{% endif %}
+      <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+      {% if pagination.has_next %}<a class="ad-btn ad-btn-soft" href="{{ url_for('admin.tips', page=pagination.next_num) }}">Older &rarr;</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{# Phone number: phones dial it, computers copy it (see food.js) #}
+{% macro phone_link(number) %}
+  {% if number %}
+    <span class="fd-phone">
+      <a class="fd-phone-num" href="tel:{{ number|replace(' ', '') }}" data-phone="{{ number|replace(' ', '') }}"
+         title="Tap to call (on a computer, click to copy)"><i class="bi bi-telephone"></i> {{ number }}</a>
+      <button class="fd-copy" type="button" data-phone="{{ number|replace(' ', '') }}"
+              title="Copy number" aria-label="Copy phone number"><i class="bi bi-clipboard"></i></button>
+    </span>
+  {% else %}
+    <span class="fd-muted"><i class="bi bi-telephone-x"></i> Phone not listed</span>
+  {% endif %}
+{% endmacro %}
+
+{# One stall in a list #}
+{% macro vendor_card(v, prices, tip_counts, q='') %}
+  {% set stat = prices.get(v.id) %}
+  {% set tips_n = tip_counts.get(v.id) %}
+  <article class="fd-card">
+    <h3 class="fd-card-title"><a href="{{ url_for('food.vendor', vendor_id=v.id, q=q) }}">{{ v.name }}</a></h3>
+    <p class="fd-cuisine">{{ v.food_available }}</p>
+    <p class="fd-meta"><i class="bi bi-geo-alt"></i> {{ v.location or 'Location not listed' }}</p>
+    <p class="fd-meta"><i class="bi bi-clock"></i> {{ v.opening_hours or 'Hours not listed' }}</p>
+    {% if stat %}
+      <p class="fd-meta"><i class="bi bi-currency-rupee"></i> ₹{{ stat[0] }} – ₹{{ stat[1] }} · {{ stat[2] }} dishes</p>
+    {% endif %}
+    <div class="fd-card-foot">
+      {{ phone_link(v.contact_number) }}
+      {% if tips_n %}
+        <small class="fd-muted"><i class="bi bi-chat-heart"></i> {{ tips_n }} tip{{ '' if tips_n == 1 else 's' }}</small>
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}
+
+{# One meal of the hostel mess: colour-coded header, dishes grouped by type #}
+{% macro meal_card(meal, entry) %}
+  <div class="fd-meal-card fd-meal-{{ meal }}">
+    <div class="fd-meal-head">
+      <h3><i class="bi {{ meal_icons[meal] }}"></i> {{ meal_labels[meal] }}</h3>
+      {% if entry and entry.timing %}<small><i class="bi bi-clock"></i> {{ entry.timing }}</small>{% endif %}
+    </div>
+    <div class="fd-meal-body">
+      {% if entry %}
+        {% for key, label, dishes in entry.description|dish_groups %}
+          <div class="fd-group fd-group-{{ key }}">
+            <h4>{{ label }}</h4>
+            <ul class="fd-chips">
+              {% for dish in dishes %}<li>{% if key == 'special' %}<i class="bi bi-stars"></i> {% endif %}{{ dish }}</li>{% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="fd-empty-note">Not available yet.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endmacro %}
+
+{# Form for sharing a tip. On a stall page pass vendor_id; on the Student picks page pass stalls (a list). #}
+{% macro tip_form(back, uid, vendor_id=None, stalls=None) %}
+  <form class="fd-review-form" method="post" action="{{ url_for('food.submit_tip') }}">
+    <input type="hidden" name="back" value="{{ back }}">
+    {% if stalls %}
+      <div class="fd-field">
+        <label for="{{ uid }}-stall">Stall</label>
+        <select id="{{ uid }}-stall" name="vendor_id" required>
+          <option value="">Choose a stall</option>
+          {% for s in stalls %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+        </select>
+      </div>
+    {% else %}
+      <input type="hidden" name="vendor_id" value="{{ vendor_id }}">
+    {% endif %}
+    <div class="fd-field">
+      <label for="{{ uid }}-dish">Dish <small>(optional)</small></label>
+      <input id="{{ uid }}-dish" name="dish" type="text" maxlength="80" placeholder="e.g. Chicken biryani">
+    </div>
+    <div class="fd-field">
+      <label for="{{ uid }}-comment">What's good here?</label>
+      <textarea id="{{ uid }}-comment" name="comment" rows="3" minlength="5" maxlength="300" required
+                placeholder="e.g. Big portion, always hot and worth the price."></textarea>
+    </div>
+    <button class="fd-btn fd-btn-primary" type="submit"><i class="bi bi-send"></i> Share tip</button>
+    <small class="fd-hint">Keep it helpful and respectful. You can share up to 5 tips per stall.</small>
+  </form>
+{% endmacro %}
+
+{# A list of tips #}
+{% macro tip_list(tips, back, show_stall=False) %}
+  {% if tips %}
+    <div class="fd-reviews">
+      {% for t in tips %}
+        <article class="fd-review">
+          <div class="fd-review-head">
+            <span class="fd-avatar">{{ t.user.name[0]|upper }}</span>
+            <div class="fd-review-who"><strong>{{ t.user.name.split()[0] }}</strong><small>{{ t.created_at.strftime('%d %b %Y') }}</small></div>
+          </div>
+          {% if show_stall or t.dish %}
+            <p class="fd-review-place">
+              {% if show_stall %}<a href="{{ url_for('food.vendor', vendor_id=t.vendor.id) }}">{{ t.vendor.name }}</a>{% endif %}
+              {% if show_stall and t.dish %} · {% endif %}
+              {% if t.dish %}<i class="bi bi-egg-fried"></i> {{ t.dish }}{% endif %}
+            </p>
+          {% endif %}
+          <p class="fd-review-text">{{ t.comment }}</p>
+          {% if t.user_id == current_user.id or current_user.is_admin %}
+            <form method="post" action="{{ url_for('food.delete_tip', tip_id=t.id) }}"
+                  onsubmit="return confirm('Delete this tip?');">
+              <input type="hidden" name="back" value="{{ back }}">
+              <button class="fd-link-btn" type="submit"><i class="bi bi-trash"></i> Delete</button>
+            </form>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="fd-empty-note">No tips yet. Be the first to share what's good here!</p>
+  {% endif %}
+{% endmacro %}
+{# The mess menu of one day as a table: a row per meal, a column per dish group #}
+{% macro day_table(columns, rows) %}
+  {% if columns %}
+    <div class="fd-table-wrap">
+      <table class="fd-table fd-daytable">
+        <thead>
+          <tr>
+            <th>Meal</th>
+            {% for key, label in columns %}<th class="fd-colhead-{{ key }}">{{ label }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for meal, groups in rows %}
+            <tr class="fd-row-{{ meal }}">
+              <th class="fd-mealcell"><i class="bi {{ meal_icons[meal] }}"></i> {{ meal_labels[meal] }}</th>
+              {% for key, label in columns %}
+                <td class="fd-td-{{ key }}">
+                  {% if groups.get(key) %}
+                    <ul class="fd-dishlist">{% for dish in groups[key] %}<li>{{ dish }}</li>{% endfor %}</ul>
+                  {% else %}<span class="fd-dash">—</span>{% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="fd-empty-note">The menu for this day is not available yet.</p>
+  {% endif %}
+{% endmacro %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "food/_macros.html" import vendor_card with context %}
+{% block title %}Java Food Court{% endblock %}
+{% block content %}
+<div class="fd-page">
+  <a class="fd-back" href="{{ url_for('food.home') }}"><i class="bi bi-arrow-left"></i> Food &amp; Dining</a>
+
+  <section class="fd-banner">
+    <div>
+      <h1>Java Food Court</h1>
+      <p>Search a stall name, a cuisine or a dish like "biryani" or "milkshake".</p>
+    </div>
+  </section>
+
+  <form class="fd-search" method="get" action="{{ url_for('food.court') }}">
+    <div class="fd-search-box">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ q }}" maxlength="60" placeholder="Search stalls or dishes...">
+    </div>
+    <button class="fd-btn fd-btn-primary" type="submit">Search</button>
+    {% if q %}<a class="fd-clear" href="{{ url_for('food.court') }}">Clear</a>{% endif %}
+  </form>
+
+  <p class="fd-count">{{ vendors|length }} stall{{ '' if vendors|length == 1 else 's' }}{% if q %} matching "{{ q }}"{% endif %}</p>
+
+  {% if vendors %}
+    <div class="fd-grid">
+      {% for v in vendors %}{{ vendor_card(v, prices, tip_counts, q) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="fd-empty"><i class="bi bi-emoji-neutral"></i><h3>No stalls match your search</h3><p>Try a different word.</p></div>
+  {% endif %}
+</div>
+<script src="{{ url_for('static', filename='js/food.js') }}"></script>
+{% endblock %}

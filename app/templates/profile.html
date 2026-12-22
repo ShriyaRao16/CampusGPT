@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+  <h1 class="page-title">Your profile</h1>
+  <div class="panel profile-panel">
+    <span class="avatar large">{{ current_user.name[0]|upper }}</span>
+    <dl>
+      <dt>Name</dt><dd>{{ current_user.name }}</dd>
+      <dt>Email</dt><dd>{{ current_user.email }}</dd>
+      <dt>Role</dt><dd>{{ current_user.role|capitalize }}</dd>
+      <dt>Member since</dt><dd>{{ current_user.created_at.strftime('%d %b %Y') }}</dd>
+    </dl>
+  </div>
+{% endblock %}

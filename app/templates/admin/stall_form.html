@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Admin · {{ stall.name if stall else 'New stall' }}{% endblock %}
+{% block content %}
+<div class="ad-page">
+  <h1 class="ad-title">Admin dashboard</h1>
+  {% include "admin/_nav.html" %}
+
+  <a class="ad-back" href="{{ url_for('admin.stalls') }}"><i class="bi bi-arrow-left"></i> All stalls</a>
+
+  <form class="ad-card ad-form" method="post"
+        action="{{ url_for('admin.stall_edit', vendor_id=stall.id) if stall else url_for('admin.stall_new') }}">
+    <h2>{{ 'Edit stall' if stall else 'Add a stall' }}</h2>
+    <div class="ad-field">
+      <label for="name">Stall name</label>
+      <input id="name" name="name" type="text" maxlength="100" required value="{{ data.get('name', '') }}">
+    </div>
+    <div class="ad-row">
+      <div class="ad-field">
+        <label for="contact_number">Phone <small>(optional)</small></label>
+        <input id="contact_number" name="contact_number" type="text" maxlength="20" value="{{ data.get('contact_number', '') }}" placeholder="+91 98765 43210">
+      </div>
+      <div class="ad-field">
+        <label for="opening_hours">Opening hours <small>(optional)</small></label>
+        <input id="opening_hours" name="opening_hours" type="text" maxlength="80" value="{{ data.get('opening_hours', '') }}" placeholder="9:00 AM – 11:00 PM">
+      </div>
+    </div>
+    <div class="ad-field">
+      <label for="location">Location <small>(optional)</small></label>
+      <input id="location" name="location" type="text" maxlength="160" value="{{ data.get('location', '') }}">
+    </div>
+    <div class="ad-field">
+      <label for="food_available">What they serve <small>(optional)</small></label>
+      <input id="food_available" name="food_available" type="text" maxlength="255" value="{{ data.get('food_available', '') }}" placeholder="Biryani, rolls, juices">
+    </div>
+    <button class="ad-btn ad-btn-primary" type="submit"><i class="bi bi-check2"></i> {{ 'Save changes' if stall else 'Add stall' }}</button>
+  </form>
+
+  {% if stall %}
+    <section class="ad-card" id="dishes">
+      <h2>Dishes and prices <small class="ad-muted">· {{ dishes|length }}</small></h2>
+
+      <form class="ad-dish ad-dish-new" method="post" action="{{ url_for('admin.dish_add', vendor_id=stall.id) }}">
+        <input type="text" name="section" maxlength="80" required placeholder="Category (e.g. Biryani)">
+        <input type="text" name="name" maxlength="120" required placeholder="Dish name">
+        <input type="number" name="price" min="1" max="5000" required placeholder="₹ Price">
+        <button class="ad-btn ad-btn-primary" type="submit"><i class="bi bi-plus-lg"></i> Add dish</button>
+      </form>
+
+      <div class="ad-dish-list">
+        {% for d in dishes %}
+          <form class="ad-dish" method="post" action="{{ url_for('admin.dish_update', dish_id=d.id) }}">
+            <input type="text" name="section" maxlength="80" required value="{{ d.section }}">
+            <input type="text" name="name" maxlength="120" required value="{{ d.name }}">
+            <input type="number" name="price" min="1" max="5000" required value="{{ d.price }}">
+            <button class="ad-btn ad-btn-soft" type="submit" name="action" value="save">Save</button>
+            <button class="ad-btn ad-btn-danger" type="submit" name="action" value="delete"
+                    onclick="return confirm('Delete this dish?');"><i class="bi bi-trash"></i></button>
+          </form>
+        {% else %}
+          <p class="ad-muted">No dishes yet. Add the first one above.</p>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

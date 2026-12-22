@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "food/_macros.html" import meal_card with context %}
+{% block title %}Hostel Mess{% endblock %}
+{% block content %}
+<div class="fd-page">
+  <a class="fd-back" href="{{ url_for('food.home') }}"><i class="bi bi-arrow-left"></i> Food &amp; Dining</a>
+
+  <section class="fd-banner fd-banner-mess">
+    <h1>Hostel Mess</h1>
+    <div class="fd-toggle">
+      <a class="{{ 'active' if view == 'day' }}" href="{{ url_for('food.mess', view='day', day=day) }}">Day</a>
+      <a class="{{ 'active' if view == 'week' }}" href="{{ url_for('food.mess', view='week') }}">Week</a>
+    </div>
+  </section>
+
+  {% if view == 'day' %}
+    <div class="fd-pills">
+      {% for d in days %}
+        <a class="fd-pill {{ 'active' if loop.index0 == day }} {{ 'is-today' if loop.index0 == today_index }}"
+           href="{{ url_for('food.mess', day=loop.index0) }}">{{ d[:3] }}{% if loop.index0 == today_index %}<small>today</small>{% endif %}</a>
+      {% endfor %}
+    </div>
+    <h2 class="fd-day-title">{{ days[day] }}</h2>
+    <div class="fd-meal-grid">
+      {% for meal in meals %}{{ meal_card(meal, grid.get((day, meal))) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="fd-table-wrap">
+      <table class="fd-table">
+        <thead>
+          <tr>
+            <th>Day</th>
+            {% for meal in meals %}<th class="fd-th-{{ meal }}">{{ meal_labels[meal] }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in days %}
+            {% set d_index = loop.index0 %}
+            <tr class="{{ 'fd-today-row' if d_index == today_index }}">
+              <th><a href="{{ url_for('food.mess', day=d_index) }}">{{ d }}</a></th>
+              {% for meal in meals %}
+                {% set entry = grid.get((d_index, meal)) %}
+                <td>
+                  {% if entry %}
+                    {% for key, label, dishes in entry.description|dish_groups %}
+                      <div class="fd-cell-line {{ 'fd-cell-special' if key == 'special' }}"><b>{{ label }}</b> {{ dishes|join(', ') }}</div>
+                    {% endfor %}
+                  {% else %}—{% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  <div class="fd-info-box">
+    <strong><i class="bi bi-info-circle"></i> Good to know</strong>
+    <ul>
+      {% for n in notes %}<li>{{ n }}</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/food.js') }}"></script>
+{% endblock %}

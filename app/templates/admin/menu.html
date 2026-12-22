@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Admin · Mess menu{% endblock %}
+{% block content %}
+<div class="ad-page">
+  <h1 class="ad-title">Admin dashboard</h1>
+  {% include "admin/_nav.html" %}
+
+  <div class="ad-pills">
+    {% for d in days %}
+      <a class="ad-pill {{ 'active' if loop.index0 == day }}" href="{{ url_for('admin.menu', day=loop.index0) }}">{{ d[:3] }}</a>
+    {% endfor %}
+  </div>
+
+  <form class="ad-card ad-menu-form" method="post" action="{{ url_for('admin.menu') }}">
+    <input type="hidden" name="day" value="{{ day }}">
+    <h2>{{ days[day] }}</h2>
+    <p class="ad-muted">Separate dishes with commas. Add <b>(special)</b> after a dish to show it as a limited special, for example <i>Chicken Gravy (special)</i>. Leave a box empty to remove that meal.</p>
+
+    {% for meal in meals %}
+      <div class="ad-meal">
+        <div class="ad-meal-head">
+          <label for="desc_{{ meal }}">{{ meal_labels[meal] }}</label>
+          <input type="text" name="timing_{{ meal }}" maxlength="40" placeholder="Timing, e.g. 7:30 - 9:00 AM (optional)"
+                 value="{{ values[meal].timing }}">
+        </div>
+        <textarea id="desc_{{ meal }}" name="desc_{{ meal }}" rows="3">{{ values[meal].description }}</textarea>
+      </div>
+    {% endfor %}
+
+    <button class="ad-btn ad-btn-primary" type="submit"><i class="bi bi-check2"></i> Save {{ days[day] }}'s menu</button>
+  </form>
+</div>
+{% endblock %}

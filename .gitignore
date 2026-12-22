@@ -1,0 +1,23 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets and local data
+.env
+*.db
+instance/
+
+# Uploaded photos (the folder itself is kept)
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# Local helper scripts
+list_models.py
+test_models.py
+
+# Editor and OS files
+.vscode/
+Thumbs.db
+.DS_Store

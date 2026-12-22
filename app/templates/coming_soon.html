@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <section class="empty-state">
+    <div class="card-icon big"><i class="bi {{ icon }}"></i></div>
+    <h2>{{ title }}</h2>
+    <p>This module is built in <strong>{{ phase }}</strong>. Routing, access control and layout are already in place.</p>
+  </section>
+{% endblock %}

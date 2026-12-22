@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "food/_macros.html" import meal_card with context %}
+{% block title %}Food & Dining{% endblock %}
+{% block content %}
+<div class="fd-page">
+
+  <section class="fd-banner">
+    <h1>Food &amp; Dining</h1>
+    <a class="fd-btn fd-btn-white" href="{{ url_for('food.picks') }}"><i class="bi bi-chat-heart"></i> Share what's good</a>
+  </section>
+
+  <section class="fd-places">
+    <a class="fd-place" href="{{ url_for('food.mess') }}">
+      <span class="fd-place-icon"><i class="bi bi-house-heart"></i></span>
+      <h3>Hostel Mess</h3>
+      <p>Daily and weekly menu: breakfast, lunch, snacks and dinner.</p>
+    </a>
+    <a class="fd-place" href="{{ url_for('food.court') }}">
+      <span class="fd-place-icon"><i class="bi bi-shop"></i></span>
+      <h3>Java Food Court</h3>
+      <p>Stalls and nearby outlets with full menus, prices and phone numbers.</p>
+      <small>{{ court_count }} stalls</small>
+    </a>
+  </section>
+
+  <section class="fd-section">
+    <div class="fd-section-head">
+      <h2>Today's mess menu <small>· {{ days[today_index] }}</small></h2>
+      <a class="fd-more" href="{{ url_for('food.mess') }}">Full menu <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="fd-meal-grid">
+      {% for meal, entry in todays %}{{ meal_card(meal, entry) }}{% endfor %}
+    </div>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='js/food.js') }}"></script>
+{% endblock %}

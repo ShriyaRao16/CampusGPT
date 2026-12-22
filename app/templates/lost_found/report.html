@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Report an item{% endblock %}
+{% block content %}
+<div class="lf-page">
+  <a class="lf-back" href="{{ url_for('lostfound.browse') }}"><i class="bi bi-arrow-left"></i> Back to Lost &amp; Found</a>
+  <h1 class="lf-title">Report an item</h1>
+  <p class="lf-sub">Clear details help us suggest better matches. Please don't include passwords, ID numbers or other private information.</p>
+
+  <form class="lf-form" method="post" enctype="multipart/form-data" novalidate>
+
+    <div class="lf-type-toggle">
+      <label class="lf-type-option">
+        <input type="radio" name="report_type" value="lost" {{ 'checked' if form.get('report_type') == 'lost' }}>
+        <span><i class="bi bi-exclamation-circle"></i> I lost something</span>
+      </label>
+      <label class="lf-type-option">
+        <input type="radio" name="report_type" value="found" {{ 'checked' if form.get('report_type') == 'found' }}>
+        <span><i class="bi bi-check2-circle"></i> I found something</span>
+      </label>
+    </div>
+
+    <div class="lf-field">
+      <label for="item_name">Item name</label>
+      <input id="item_name" name="item_name" type="text" maxlength="100" required
+             value="{{ form.get('item_name', '') }}" placeholder="e.g. Black leather wallet">
+    </div>
+
+    <div class="lf-row">
+      <div class="lf-field">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="">Choose a category</option>
+          {% for c in categories %}
+            <option value="{{ c }}" {{ 'selected' if form.get('category') == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="lf-field">
+        <label for="event_date">Date <small>(when it was lost or found)</small></label>
+        <input id="event_date" name="event_date" type="date" max="{{ today }}" required
+               value="{{ form.get('event_date', '') }}">
+      </div>
+    </div>
+
+    <div class="lf-field">
+      <label for="location">Location</label>
+      <input id="location" name="location" type="text" list="placeList" maxlength="120" required
+             value="{{ form.get('location', '') }}" placeholder="Where was it lost or found?">
+      <datalist id="placeList">
+        <option value="Library">
+        <option value="Canteen">
+        <option value="Hostel">
+        <option value="Academic block">
+        <option value="Sports ground">
+        <option value="Parking area">
+        <option value="Bus stop">
+      </datalist>
+    </div>
+
+    <div class="lf-field">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="4" maxlength="1000" required
+                placeholder="Colour, brand, size, marks or stickers, what was inside...">{{ form.get('description', '') }}</textarea>
+    </div>
+
+    <div class="lf-field">
+      <label for="photo">Photo <small>(optional · JPG, PNG or WEBP · max 5 MB)</small></label>
+      <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+      <img id="photoPreview" class="lf-preview" alt="Photo preview" hidden>
+    </div>
+
+    <div class="lf-field">
+      <label for="contact_info">How can people reach you? <small>(optional)</small></label>
+      <input id="contact_info" name="contact_info" type="text" maxlength="120"
+             value="{{ form.get('contact_info', '') }}" placeholder="Only share what you're comfortable with">
+    </div>
+
+    <button class="lf-btn lf-btn-primary lf-submit" type="submit"><i class="bi bi-send"></i> Submit report</button>
+  </form>
+</div>
+
+<script>
+  const photo = document.getElementById("photo");
+  const preview = document.getElementById("photoPreview");
+  photo.addEventListener("change", () => {
+    const file = photo.files[0];
+    if (!file) { preview.hidden = true; return; }
+    if (file.size > 5 * 1024 * 1024) {
+      alert("That photo is larger than 5 MB. Please choose a smaller one.");
+      photo.value = "";
+      preview.hidden = true;
+      return;
+    }
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
+  });
+</script>
+{% endblock %}

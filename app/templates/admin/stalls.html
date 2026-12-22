@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Admin · Stalls{% endblock %}
+{% block content %}
+<div class="ad-page">
+  <h1 class="ad-title">Admin dashboard</h1>
+  {% include "admin/_nav.html" %}
+
+  <div class="ad-bar">
+    <span class="ad-muted">{{ vendors|length }} stalls</span>
+    <a class="ad-btn ad-btn-primary" href="{{ url_for('admin.stall_new') }}"><i class="bi bi-plus-lg"></i> Add stall</a>
+  </div>
+
+  <div class="ad-table-wrap">
+    <table class="ad-table">
+      <thead><tr><th>Stall</th><th>Phone</th><th>Open</th><th>Dishes</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for v in vendors %}
+          <tr>
+            <td><a href="{{ url_for('admin.stall_edit', vendor_id=v.id) }}"><strong>{{ v.name }}</strong></a><small>{{ v.location or 'Location not listed' }}</small></td>
+            <td>{{ v.contact_number or '—' }}</td>
+            <td>{{ v.opening_hours or '—' }}</td>
+            <td>{{ dish_counts.get(v.id, 0) }}</td>
+            <td class="ad-actions">
+              <a class="ad-btn ad-btn-soft" href="{{ url_for('admin.stall_edit', vendor_id=v.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('admin.stall_delete', vendor_id=v.id) }}"
+                    onsubmit="return confirm('Delete this stall with all its dishes and tips?');">
+                <button class="ad-btn ad-btn-danger" type="submit"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="ad-muted">No stalls yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "auth_base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+  <h1 class="auth-title">{{ code }}</h1>
+  <p class="auth-sub">{{ message }}</p>
+  <a class="btn-primary btn-link" href="{{ url_for('main.dashboard') }}">Back to dashboard</a>
+{% endblock %}

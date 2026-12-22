@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ item.item_name }}{% endblock %}
+{% block content %}
+<div class="lf-page">
+  <a class="lf-back" href="{{ url_for('lostfound.browse') }}"><i class="bi bi-arrow-left"></i> Back to Lost &amp; Found</a>
+
+  <div class="lf-detail">
+    <div class="lf-detail-media">
+      {% if item.image_filename %}
+        <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="Photo of {{ item.item_name }}">
+      {% else %}
+        <div class="lf-placeholder"><i class="bi {{ icons.get(item.category, 'bi-box-seam') }}"></i></div>
+      {% endif %}
+    </div>
+
+    <div class="lf-detail-info">
+      <div class="lf-chips">
+        <span class="lf-badge lf-badge-{{ item.report_type }}">{{ item.report_type|capitalize }}</span>
+        {# The word "Recovered" is shown ONLY when the status has really been updated. #}
+        {% if item.status == 'recovered' %}
+          <span class="lf-status lf-status-recovered"><i class="bi bi-check-circle"></i> Recovered</span>
+        {% elif item.report_type == 'lost' %}
+          <span class="lf-status lf-status-open"><i class="bi bi-hourglass-split"></i> Still missing</span>
+        {% else %}
+          <span class="lf-status lf-status-open"><i class="bi bi-hourglass-split"></i> Waiting for its owner</span>
+        {% endif %}
+      </div>
+
+      <h1 class="lf-title">{{ item.item_name }}</h1>
+
+      <dl class="lf-facts">
+        <dt>Category</dt><dd>{{ item.category }}</dd>
+        <dt>Location</dt><dd>{{ item.location }}</dd>
+        <dt>{{ 'Date lost' if item.report_type == 'lost' else 'Date found' }}</dt><dd>{{ item.event_date.strftime('%d %b %Y') }}</dd>
+        <dt>Reported by</dt><dd>{{ item.reporter.name }} · {{ item.created_at.strftime('%d %b %Y') }}</dd>
+        <dt>Contact</dt><dd>{{ item.contact_info or 'No contact details provided' }}</dd>
+      </dl>
+
+      <p class="lf-desc">{{ item.description }}</p>
+
+      {% if can_manage %}
+                <form class="lf-manage" method="post" action="{{ url_for('lostfound.update_status', item_id=item.id) }}"
+              data-confirm="{{ 'Mark this item as recovered?' if item.status == 'open' else 'Re-open this report?' }}"
+              onsubmit="return confirm(this.dataset.confirm);">
+          {% if item.status == 'open' %}
+            <input type="hidden" name="status" value="recovered">
+            <button class="lf-btn lf-btn-primary" type="submit"><i class="bi bi-check2-circle"></i> Mark as recovered</button>
+          {% else %}
+            <input type="hidden" name="status" value="open">
+            <button class="lf-btn lf-btn-soft" type="submit"><i class="bi bi-arrow-counterclockwise"></i> Re-open report</button>
+          {% endif %}
+          <small>Only the reporter and admins can change this status.</small>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if item.status == 'open' %}
+  <section class="lf-matches">
+    <h2><i class="bi bi-stars"></i> Possible matches</h2>
+    {% if matches %}
+      <p class="lf-note">These are suggestions based on category, description, location and date. Always verify an item before handing it over.</p>
+      <div class="lf-match-list">
+        {% for m in matches %}
+          <a class="lf-match" href="{{ url_for('lostfound.detail', item_id=m.item.id) }}">
+            <div class="lf-match-thumb">
+              {% if m.item.image_filename %}
+                <img src="{{ url_for('static', filename='uploads/' ~ m.item.image_filename) }}" alt="">
+              {% else %}
+                <i class="bi {{ icons.get(m.item.category, 'bi-box-seam') }}"></i>
+              {% endif %}
+            </div>
+            <div class="lf-match-body">
+              <strong>{{ m.item.item_name }}</strong>
+              <span class="lf-meta">{{ m.item.report_type|capitalize }} · {{ m.item.location }} · {{ m.item.event_date.strftime('%d %b %Y') }}</span>
+              <div class="lf-reasons">{% for r in m.reasons %}<span>{{ r }}</span>{% endfor %}</div>
+            </div>
+            <div class="lf-score" title="Match score"><b>{{ m.score }}</b><small>/100</small></div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="lf-note">No similar {{ 'found' if item.report_type == 'lost' else 'lost' }} reports yet. Matches appear here automatically when new reports come in.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

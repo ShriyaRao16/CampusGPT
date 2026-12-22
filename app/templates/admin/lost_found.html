@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Admin · Lost & Found{% endblock %}
+{% block content %}
+<div class="ad-page">
+  <h1 class="ad-title">Admin dashboard</h1>
+  {% include "admin/_nav.html" %}
+
+  <form class="ad-filters" method="get" action="{{ url_for('admin.lost_found') }}">
+    <select name="status" aria-label="Status" onchange="this.form.submit()">
+      <option value="all" {{ 'selected' if status == 'all' }}>All statuses</option>
+      <option value="open" {{ 'selected' if status == 'open' }}>Open</option>
+      <option value="recovered" {{ 'selected' if status == 'recovered' }}>Recovered</option>
+    </select>
+    <select name="type" aria-label="Type" onchange="this.form.submit()">
+      <option value="all" {{ 'selected' if report_type == 'all' }}>Lost &amp; found</option>
+      <option value="lost" {{ 'selected' if report_type == 'lost' }}>Lost only</option>
+      <option value="found" {{ 'selected' if report_type == 'found' }}>Found only</option>
+    </select>
+    <span class="ad-muted">{{ pagination.total }} report{{ '' if pagination.total == 1 else 's' }}</span>
+  </form>
+
+  <div class="ad-table-wrap">
+    <table class="ad-table">
+      <thead><tr><th></th><th>Item</th><th>Type</th><th>Where &amp; when</th><th>Reported by</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for r in pagination.items %}
+          <tr>
+            <td><span class="ad-thumb">{% if r.image_filename %}<img src="{{ url_for('static', filename='uploads/' ~ r.image_filename) }}" alt="">{% else %}<i class="bi bi-box-seam"></i>{% endif %}</span></td>
+            <td><a href="{{ url_for('lostfound.detail', item_id=r.id) }}"><strong>{{ r.item_name }}</strong></a><small>{{ r.category }}</small></td>
+            <td><span class="ad-tag ad-tag-{{ r.report_type }}">{{ r.report_type|capitalize }}</span></td>
+            <td>{{ r.location }}<small>{{ r.event_date.strftime('%d %b %Y') }}</small></td>
+            <td>{{ r.reporter.name }}</td>
+            <td><span class="ad-tag ad-tag-{{ r.status }}">{{ 'Recovered' if r.status == 'recovered' else 'Open' }}</span></td>
+            <td class="ad-actions">
+              <form method="post" action="{{ url_for('admin.set_status', item_id=r.id) }}">
+                <input type="hidden" name="back" value="{{ request.full_path }}">
+                {% if r.status == 'open' %}
+                  <input type="hidden" name="status" value="recovered">
+                  <button class="ad-btn ad-btn-primary" type="submit">Mark recovered</button>
+                {% else %}
+                  <input type="hidden" name="status" value="open">
+                  <button class="ad-btn ad-btn-soft" type="submit">Re-open</button>
+                {% endif %}
+              </form>
+              <form method="post" action="{{ url_for('admin.delete_report', item_id=r.id) }}" onsubmit="return confirm('Delete this report and its photo?');">
+                <input type="hidden" name="back" value="{{ request.full_path }}">
+                <button class="ad-btn ad-btn-danger" type="submit"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="ad-muted">No reports match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <div class="ad-pager">
+      {% if pagination.has_prev %}<a class="ad-btn ad-btn-soft" href="{{ url_for('admin.lost_found', page=pagination.prev_num, status=status, type=report_type) }}">&larr; Previous</a>{% endif %}
+      <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+      {% if pagination.has_next %}<a class="ad-btn ad-btn-soft" href="{{ url_for('admin.lost_found', page=pagination.next_num, status=status, type=report_type) }}">Next &rarr;</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

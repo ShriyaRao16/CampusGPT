@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "food/_macros.html" import phone_link, tip_form, tip_list with context %}
+{% block title %}{{ vendor.name }}{% endblock %}
+{% block content %}
+<div class="fd-page">
+  <a class="fd-back" href="{{ url_for('food.court') }}"><i class="bi bi-arrow-left"></i> Java Food Court</a>
+
+  <section class="fd-vendor-head">
+    <div>
+      <h1>{{ vendor.name }}</h1>
+      <p class="fd-cuisine">{{ vendor.food_available }}</p>
+    </div>
+  </section>
+
+  <section class="fd-facts">
+    <div><i class="bi bi-geo-alt"></i><span>Location</span><strong>{{ vendor.location or 'Not listed' }}</strong></div>
+    <div><i class="bi bi-clock"></i><span>Open</span><strong>{{ vendor.opening_hours or 'Not listed' }}</strong></div>
+    <div><i class="bi bi-telephone"></i><span>Phone</span><strong>{{ phone_link(vendor.contact_number) }}</strong></div>
+    <div><i class="bi bi-journal-text"></i><span>Menu</span><strong>{{ dish_count }} dishes</strong></div>
+  </section>
+
+  <section class="fd-section">
+    <h2>Menu &amp; prices</h2>
+    <input id="menuFilter" class="fd-filter" type="search" value="{{ q }}" placeholder="Search this menu (for example: biryani, shake, momos)">
+    <div id="menuSections">
+      {% for section_name, dishes in sections.items() %}
+        <section class="fd-menu-section">
+          <h3>{{ section_name }} <small>{{ dishes|length }}</small></h3>
+          <ul class="fd-menu-list">
+            {% for d in dishes %}
+              <li class="fd-menu-row" data-name="{{ (section_name ~ ' ' ~ d.name)|lower }}">
+                <span>{{ d.name }}{% if d.note %} <em class="fd-note-text">({{ d.note }})</em>{% endif %}</span>
+                <b>₹{{ d.price }}</b>
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+    </div>
+    <p id="menuNone" class="fd-empty-note" hidden>No dishes match your search.</p>
+  </section>
+
+  <section class="fd-section">
+    <h2>What students say is good here</h2>
+    <div class="fd-two-col">
+      <div class="fd-panel">{{ tip_form(request.full_path, 'v' ~ vendor.id, vendor_id=vendor.id) }}</div>
+      <div>{{ tip_list(tips, request.full_path) }}</div>
+    </div>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='js/food.js') }}"></script>
+{% endblock %}
