@@ -1,122 +1,41 @@
 {% extends "base.html" %}
-{% from "food/_macros.html" import phone_link with context %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Admin{% endblock %}
 {% block content %}
-  <section class="hero">
-    <div class="orb"></div>
-    <p class="hero-greeting">Hello, {{ first_name }}</p>
-    <h1 class="hero-title">How can I assist you today?</h1>
+<div class="ad-page">
+  <h1 class="ad-title">Admin dashboard</h1>
+  {% include "admin/_nav.html" %}
 
-    <form class="prompt-box" action="{{ url_for('main.assistant') }}" method="get">
-      <input type="text" name="q" maxlength="500" required
-             placeholder="Ask about studies, code, careers or your schedule...">
-      <button class="send-btn" type="submit" aria-label="Send"><i class="bi bi-arrow-up"></i></button>
-    </form>
+  <div class="ad-stats">
+    <div class="ad-stat"><i class="bi bi-people"></i><b>{{ stats.students }}</b><span>Students</span></div>
+    <div class="ad-stat"><i class="bi bi-hourglass-split"></i><b>{{ stats.reports_open }}</b><span>Open reports</span></div>
+    <div class="ad-stat"><i class="bi bi-check-circle"></i><b>{{ stats.reports_recovered }}</b><span>Recovered</span></div>
+    <div class="ad-stat"><i class="bi bi-shop"></i><b>{{ stats.stalls }}</b><span>Stalls</span></div>
+    <div class="ad-stat"><i class="bi bi-journal-text"></i><b>{{ stats.dishes }}</b><span>Dishes listed</span></div>
+    <div class="ad-stat"><i class="bi bi-egg-fried"></i><b>{{ stats.meals }}</b><span>Mess meals</span></div>
+    <div class="ad-stat"><i class="bi bi-chat-heart"></i><b>{{ stats.tips }}</b><span>Student tips</span></div>
+  </div>
 
-    <div class="mode-chips">
-      <a class="chip" href="{{ url_for('main.assistant', mode='study') }}"><i class="bi bi-book"></i> Study</a>
-      <a class="chip" href="{{ url_for('main.assistant', mode='coding') }}"><i class="bi bi-code-slash"></i> Coding</a>
-      <a class="chip" href="{{ url_for('main.assistant', mode='career') }}"><i class="bi bi-briefcase"></i> Career</a>
-      <a class="chip" href="{{ url_for('main.assistant', mode='productivity') }}"><i class="bi bi-calendar-check"></i> Productivity</a>
-    </div>
-  </section>
-
-  <div class="db-wrap">
-
-    <section class="db-quick">
-      <a class="db-quick-card" href="{{ url_for('main.assistant') }}">
-        <span class="db-ico"><i class="bi bi-stars"></i></span>
-        <div><strong>AI Assistant</strong><small>Study, code, career, planning</small></div>
-      </a>
-      <a class="db-quick-card" href="{{ url_for('lostfound.report', type='lost') }}">
-        <span class="db-ico"><i class="bi bi-exclamation-circle"></i></span>
-        <div><strong>I lost something</strong><small>Report a lost item</small></div>
-      </a>
-      <a class="db-quick-card" href="{{ url_for('lostfound.report', type='found') }}">
-        <span class="db-ico"><i class="bi bi-check2-circle"></i></span>
-        <div><strong>I found something</strong><small>Help return it</small></div>
-      </a>
-      <a class="db-quick-card" href="{{ url_for('food.home') }}">
-        <span class="db-ico"><i class="bi bi-cup-hot"></i></span>
-        <div><strong>Food &amp; Dining</strong><small>Mess menu and stalls</small></div>
-      </a>
-    </section>
-
-    <div class="db-two">
-      <section class="db-card">
-        <div class="db-head">
-          <h2>Today's mess menu <small>· {{ day_name }}</small></h2>
-          <a href="{{ url_for('food.mess') }}">Full menu <i class="bi bi-arrow-right"></i></a>
+  <div class="ad-two">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>Latest reports</h2><a href="{{ url_for('admin.lost_found') }}">Manage <i class="bi bi-arrow-right"></i></a></div>
+      {% for r in recent_reports %}
+        <div class="ad-line">
+          <span class="ad-tag ad-tag-{{ r.report_type }}">{{ r.report_type|capitalize }}</span>
+          <a href="{{ url_for('lostfound.detail', item_id=r.id) }}">{{ r.item_name }}</a>
+          <small>{{ r.reporter.name }} · {{ r.created_at.strftime('%d %b') }}</small>
         </div>
-        {% for row in mess %}
-          <div class="db-meal db-meal-{{ row.meal }}">
-            <span class="db-meal-label"><i class="bi {{ meal_icons[row.meal] }}"></i> {{ meal_labels[row.meal] }}</span>
-            <p>
-              {% if row.available %}
-                {{ row.dishes|join(' · ') }}{% if row.extra %} <em>+{{ row.extra }} more</em>{% endif %}
-                {% if row.special %}<span class="db-special"><i class="bi bi-stars"></i> {{ row.special|join(', ') }}</span>{% endif %}
-              {% else %}
-                <em>Not available yet</em>
-              {% endif %}
-            </p>
-          </div>
-        {% endfor %}
-      </section>
-
-      <section class="db-card">
-        <div class="db-head"><h2>Good to know</h2></div>
-        <ul class="db-info">
-          {% if stall_hours %}<li><i class="bi bi-clock"></i><span>Java Food Court stalls are open {{ stall_hours }}.</span></li>{% endif %}
-          <li><i class="bi bi-calendar-event"></i><span>{{ mess_note }}</span></li>
-          <li><i class="bi bi-search"></i><span>{{ open_reports }} Lost &amp; Found report{{ '' if open_reports == 1 else 's' }} still open right now.</span></li>
-          <li><i class="bi bi-chat-heart"></i><span><a href="{{ url_for('food.picks') }}">See what students say is good</a> at the food court, and share your own tip.</span></li>
-        </ul>
-      </section>
-    </div>
-
-    <section class="db-card">
-      <div class="db-head">
-        <h2>Recent Lost &amp; Found</h2>
-        <a href="{{ url_for('lostfound.browse') }}">View all <i class="bi bi-arrow-right"></i></a>
-      </div>
-      {% if recent_reports %}
-        <div class="db-reports">
-          {% for r in recent_reports %}
-            <a class="db-report" href="{{ url_for('lostfound.detail', item_id=r.id) }}">
-              <span class="db-thumb">
-                {% if r.image_filename %}<img src="{{ url_for('static', filename='uploads/' ~ r.image_filename) }}" alt="">
-                {% else %}<i class="bi bi-box-seam"></i>{% endif %}
-              </span>
-              <span class="db-report-body"><strong>{{ r.item_name }}</strong><small>{{ r.location }} · {{ r.event_date.strftime('%d %b') }}</small></span>
-              <span class="db-tag db-tag-{{ r.report_type }}">{{ r.report_type|capitalize }}</span>
-              {% if r.status == 'recovered' %}<span class="db-tag db-tag-done">Recovered</span>{% endif %}
-            </a>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p class="db-empty">No reports yet. <a href="{{ url_for('lostfound.report') }}">Report the first one</a>.</p>
-      {% endif %}
+      {% else %}<p class="ad-muted">No reports yet.</p>{% endfor %}
     </section>
-
-    <section class="db-card fd-page">
-      <div class="db-head">
-        <h2>Food vendors <small>· Java Food Court</small></h2>
-        <a href="{{ url_for('food.court') }}">All {{ stall_total }} stalls <i class="bi bi-arrow-right"></i></a>
-      </div>
-      <div class="db-reports">
-        {% for v in stalls %}
-          {% set stat = prices.get(v.id) %}
-          <div class="db-report db-vendor">
-            <span class="db-thumb"><i class="bi bi-shop"></i></span>
-            <span class="db-report-body">
-              <a href="{{ url_for('food.vendor', vendor_id=v.id) }}"><strong>{{ v.name }}</strong></a>
-              <small>{% if stat %}₹{{ stat[0] }} – ₹{{ stat[1] }} · {% endif %}{{ v.opening_hours or 'Hours not listed' }}</small>
-            </span>
-            {{ phone_link(v.contact_number) }}
-          </div>
-        {% endfor %}
-      </div>
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>Latest student tips</h2><a href="{{ url_for('admin.tips') }}">Manage <i class="bi bi-arrow-right"></i></a></div>
+      {% for t in recent_tips %}
+        <div class="ad-line">
+          <a href="{{ url_for('food.vendor', vendor_id=t.vendor.id) }}">{{ t.vendor.name }}</a>
+          <span class="ad-clip">{{ t.comment }}</span>
+          <small>{{ t.user.name.split()[0] }}</small>
+        </div>
+      {% else %}<p class="ad-muted">No tips yet.</p>{% endfor %}
     </section>
   </div>
-  <script src="{{ url_for('static', filename='js/food.js') }}"></script>
+</div>
 {% endblock %}
