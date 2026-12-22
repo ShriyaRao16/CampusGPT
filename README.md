@@ -4,8 +4,6 @@ CampusGPT is a web application that brings the everyday needs of a student into 
 
 Built with **Python, Flask, SQLite and the Google Gemini API** as a software-developer internship assessment project.
 
-> **Status:** all core modules are working. See [Known limitations](#known-limitations) and [Future improvements](#future-improvements).
-
 ---
 
 ## Table of contents
