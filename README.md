@@ -87,7 +87,7 @@ Welcome section, quick access to the assistant, Lost & Found shortcuts, today's 
 | Layer | Technology |
 |---|---|
 | Frontend | HTML5, CSS3, vanilla JavaScript|
-| Backend | Python 3.10+, Flask (blueprints, application factory) |
+| Backend | Python 3.10+, Flask  |
 | Authentication | Flask-Login sessions, Werkzeug password hashing |
 | Database | SQLite via Flask-SQLAlchemy (SQLAlchemy ORM) |
 | AI | Google Gemini API through the official `google-genai` Python SDK |
