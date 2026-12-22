@@ -31,8 +31,6 @@ Built with **Python, Flask, SQLite and the Google Gemini API** as a software-dev
 
 ## Screenshots
 
-> Replace these with your own screenshots (save them in `docs/screenshots/`).
-
 | Dashboard | AI Assistant |
 |---|---|
 | ![Dashboard](docs/screenshots/dashboard.png) | ![AI Assistant](docs/screenshots/assistant.png) |
