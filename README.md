@@ -41,10 +41,6 @@ Built with **Python, Flask, SQLite and the Google Gemini API** as a software-dev
 |---|---|
 | ![Lost and Found](docs/screenshots/lost-found.png) | ![Food and Dining](docs/screenshots/food.png) |
 
-| Hostel Mess | Admin dashboard |
-|---|---|
-| ![Hostel Mess](docs/screenshots/mess.png) | ![Admin](docs/screenshots/admin.png) |
-
 ---
 
 ## Features
