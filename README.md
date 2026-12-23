@@ -142,7 +142,7 @@ CampusGPT/
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/YOUR-USERNAME/CampusGPT.git
+git clone https://github.com/ShriyaRao16/CampusGPT.git
 cd CampusGPT
 ```
 
@@ -388,7 +388,7 @@ Manual test checklist:
 ---
 ## Author
 
-**SHRIYA RAO**
+**SHRIYA RAO**<br>
 GitHub: [@ShriyaRao16](https://github.com/ShriyaRao16)
 
 
