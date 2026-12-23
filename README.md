@@ -319,10 +319,9 @@ Relationships: a user has many conversations, reports and tips; a conversation h
 
 ## Data sources and disclaimers
 
-- **Hostel mess menu:** transcribed from a student-supplied photo of the hostel mess notice dated **10.04.2026**. Menus change, so confirm with the mess notice board. Meal timings were not part of the source and can be added by an admin.
-- **Java Food Court:** stalls, menus, prices, phone numbers and listed ratings come from a **student-compiled list**. Phone numbers and locations appear only where the source listed them. Prices may change; please confirm with the stall. One suspicious price in the source (Butty: *Double Egg Double Paneer*) is flagged in the app.
-- **Vendor Square:** not included yet; no data has been invented for it.
-- The AI assistant can make mistakes; important answers should be double-checked. It is instructed not to invent campus-specific facts such as menus, timetables or phone numbers.
+- **Hostel mess menu:** Transcribed from photographs of the SRM hostel mess menu. Admin can directly add or delete dishes through the website.
+- **Java Food Court:** Stall details, menus, prices, and phone numbers have been taken from online brochures and information collected from students. Prices may change; please confirm with the stall.
+- The AI assistant can make mistakes; important answers should be double-checked. 
 - No private or sensitive data is collected beyond name, email and a password hash.
 
 ---
